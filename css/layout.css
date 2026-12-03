@@ -1,0 +1,135 @@
+/* layout.css: header, page sections and footer. */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: var(--header-h);
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+
+.header-inner {
+  max-width: 1200px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.brand-mark { color: var(--accent); flex: none; }
+.brand-mark .ink { fill: var(--accent-ink); }
+
+.main-nav {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+.main-nav a {
+  padding: 6px 2px;
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+.main-nav a:hover { color: var(--text); }
+.main-nav a[aria-current="true"] {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.header-tools { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+
+.tool-btn {
+  padding: 8px 12px;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.tool-btn:hover { background: var(--hover); }
+.tool-btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--text); }
+.tool-btn .long { display: none; }
+@media (min-width: 1000px) { .tool-btn .long { display: inline; } }
+
+/* Thin bar along the bottom edge of the header. It grows as the page scrolls. */
+.scroll-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+}
+.scroll-progress span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+main:focus { outline: none; }
+
+section { margin-bottom: 48px; }
+.lead { color: var(--muted); font-size: 1.125rem; }
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 24px;
+}
+
+.site-footer {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.site-footer p { margin: 0; }
+
+/* Concept, About and FAQ */
+.skip-sim { display: inline-block; margin-bottom: 20px; text-decoration: none; }
+.concept-grid, .about-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 8px; }
+.concept-grid .card, .about-grid .card { padding: 20px; }
+.concept-grid .card p, .about-grid .card p { font-size: 1rem; color: var(--text); }
+.accuracy { margin-top: 20px; padding: 14px 16px; border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 0 var(--radius) var(--radius) 0; color: var(--text); font-size: 0.95rem; }
+.faq { display: grid; gap: 8px; max-width: 820px; }
+.faq details { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); }
+.faq summary { padding: 14px 16px; font-weight: 600; cursor: pointer; }
+.faq summary:hover { background: var(--hover); border-radius: var(--radius); }
+.faq details[open] summary { border-bottom: 1px solid var(--border); border-radius: var(--radius) var(--radius) 0 0; }
+.faq details p { margin: 0; padding: 14px 16px; color: var(--muted); }
+
+/* The mobile menu arrives in step 10. Until then the links are hidden on small screens. */
+@media (max-width: 1000px) { .brand-text { display: none; } .main-nav { gap: 14px; } }
+@media (max-width: 900px) { .concept-grid, .about-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) {
+  .main-nav { display: none; }
+  .header-inner { padding: 0 12px; gap: 8px; }
+  .brand-text { display: none; }
+  .tool-btn { padding: 8px 9px; font-size: 0.8rem; }
+  main { padding: 24px 16px 48px; }
+  h1 { font-size: 1.625rem; }
+}

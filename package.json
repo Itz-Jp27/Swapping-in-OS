@@ -1,0 +1,16 @@
+{
+  "name": "swapping-exhibition",
+  "version": "0.9.0",
+  "private": true,
+  "description": "Swapping (RAM and secondary storage) exhibition site. Plain HTML, CSS and JavaScript. package.json is only for the tests; the site itself needs no build step.",
+  "scripts": {
+    "serve": "node tests/serve.js 8080",
+    "test:engine": "node tests/engine-tests.js",
+    "test:jsdom": "node tests/experiment-ui-tests.js && node tests/animation-ui-tests.js",
+    "test:browser": "node tests/browser-tests.js"
+  },
+  "devDependencies": {
+    "jsdom": "^24.0.0",
+    "playwright": "^1.45.0"
+  }
+}

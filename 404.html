@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found | Swapping in an OS</title>
+  <meta name="robots" content="noindex">
+  <script>
+    /* GitHub Pages serves this file for ANY missing address, at any depth, for example
+         https://name.github.io/my-repo/wrong/deep/path
+       Relative links such as "css/base.css" would then point to the wrong place. So the first thing
+       this page does is add a <base> tag with the correct absolute folder.
+       Project site (name.github.io/my-repo/): the folder is "/my-repo/".
+       Set REPO_NAME below to your repository name. If you leave it empty, the first part of the address is used. */
+    var REPO_NAME = '';
+    (function () {
+      var base = '/';
+      var host = location.hostname;
+      if (/\.github\.io$/i.test(host)) {
+        var first = location.pathname.split('/').filter(Boolean)[0];
+        var repo = REPO_NAME || first;
+        if (repo) base = '/' + repo + '/';
+      }
+      var abs = location.origin + base;
+      var tag = document.createElement('base');         // fixes the links in the page body
+      tag.href = abs;
+      document.head.insertBefore(tag, document.head.firstChild);
+      // The stylesheets are added from here, not written as <link> tags in the HTML: the browser would
+      // otherwise start fetching them early, from the wrong folder, before this script has run.
+      [['icon', 'favicon.svg'], ['stylesheet', 'css/base.css'], ['stylesheet', 'css/layout.css'], ['stylesheet', 'css/simulator.css']].forEach(function (x) {
+        var l = document.createElement('link');
+        l.rel = x[0]; l.href = abs + x[1];
+        if (x[0] === 'icon') l.type = 'image/svg+xml';
+        document.head.appendChild(l);
+      });
+      try {
+        var saved = localStorage.getItem('theme');
+        if (saved === 'dark' || saved === 'light') document.documentElement.setAttribute('data-theme', saved);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <main id="main">
+    <section aria-labelledby="nf-title">
+      <h1 id="nf-title">Page not found</h1>
+      <p class="lead">This address does not exist on the site. Use one of these links instead.</p>
+      <p>
+        <a class="btn btn-primary" href="index.html" style="text-decoration:none">Back to the start</a>
+        <a class="btn" href="index.html#simulation" style="text-decoration:none">Go to the simulator</a>
+      </p>
+    </section>
+  </main>
+</body>
+</html>
