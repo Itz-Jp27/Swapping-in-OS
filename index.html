@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Swapping in an Operating System | OS Exhibition</title>
+  <meta name="description" content="An interactive demonstration of swapping: how an operating system moves processes between RAM and secondary storage.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <!-- Runs before the page is drawn, so a saved dark theme does not flash white first. -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('theme');
+        if (saved === 'dark' || saved === 'light') { document.documentElement.setAttribute('data-theme', saved); }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/simulator.css">
+  <link rel="stylesheet" href="css/content.css">
+  <link rel="stylesheet" href="css/print.css" media="print">
+  <script src="js/engine.js" defer></script>
+  <script src="js/board.js" defer></script>
+  <script src="js/guided-script.js" defer></script>
+  <script src="js/guided.js" defer></script>
+  <script src="js/experiment.js" defer></script>
+  <script src="js/modes.js" defer></script>
+  <script src="js/shortcuts.js" defer></script>
+  <script src="js/site.js" defer></script>
+</head>
+<body id="top">
+  <div class="loader" id="loader" role="status">
+    <div class="loader-blocks" aria-hidden="true"><i></i><i></i><i></i></div>
+    <p>Loading the simulator</p>
+  </div>
+  <noscript><style>.loader { display: none; }</style></noscript>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top">
+        <svg class="brand-mark" width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="3" y="3" width="26" height="26" rx="3" fill="currentColor"/>
+          <rect class="ink" x="8" y="8" width="16" height="6"/>
+          <rect class="ink" x="8" y="16" width="16" height="4" opacity=".8"/>
+          <rect class="ink" x="8" y="22" width="9" height="2" opacity=".55"/>
+        </svg>
+        <span>Swapping in an OS</span>
+      </a>
+      <div class="nav-wrap" id="site-nav">
+        <nav class="main-nav" aria-label="Main">
+          <a href="#concept">Concept</a>
+          <a href="#simulation">Simulation</a>
+          <a href="#about">About</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <div class="search" role="search">
+          <label class="visually-hidden" for="site-search">Search the site</label>
+          <input id="site-search" type="search" placeholder="Search" autocomplete="off" aria-controls="search-results">
+          <ul id="search-results" class="search-results" aria-label="Search results" hidden></ul>
+        </div>
+      </div>
+      <div class="header-tools">
+        <button type="button" class="tool-btn" id="exhibit-btn" aria-pressed="false" title="Enlarge the simulator for a projector or TV">Exhibition mode</button>
+        <button type="button" class="tool-btn" id="theme-toggle">Dark theme</button>
+        <button type="button" class="tool-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      </div>
+    </div>
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"><span></span></div>
+  </header>
+  <button type="button" class="btn exit-btn" id="exhibit-exit" hidden>Exit exhibition mode</button>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <main id="main" tabindex="-1">
+
+    <section id="concept" aria-labelledby="concept-title" data-label="Concept">
+      <h1 id="concept-title">Swapping in an operating system</h1>
+      <p class="lead">How an operating system moves whole processes between RAM and secondary storage, and why it needs to.</p>
+      <a class="skip-sim" href="#simulation">Skip to the simulator</a>
+
+      <div class="concept-grid">
+        <article class="card" data-search="What is swapping?">
+          <h2>What is swapping?</h2>
+          <p>Swapping is a memory-management technique. The operating system temporarily moves an entire process between main memory (RAM) and secondary storage, such as a disk or SSD. The storage area used for this is often called swap space or the backing store.</p>
+          <p class="callout">This project shows whole-process swapping. It is not paging: processes are not split into fixed-size pages or frames.</p>
+        </article>
+        <article class="card" data-search="Why is swapping needed?">
+          <h2>Why is swapping needed?</h2>
+          <ul>
+            <li>RAM has a limited capacity.</li>
+            <li>Many processes compete for that memory.</li>
+            <li>Some processes have to leave RAM to make room.</li>
+            <li>Freeing RAM lets another process enter.</li>
+            <li>This helps the operating system manage memory and run more processes than fit in RAM at once.</li>
+          </ul>
+        </article>
+        <article class="card" data-search="Swap Out">
+          <h2>Swap Out</h2>
+          <p>When RAM is needed, the operating system picks a process that is not running at the moment, for example one that is waiting. It copies that whole process from RAM to secondary storage. Its RAM is then free for other processes.</p>
+        </article>
+        <article class="card" data-search="Swap In">
+          <h2>Swap In</h2>
+          <p>When a swapped-out process is needed again, the operating system brings it back from secondary storage into RAM. This only works if enough RAM is free. If there is not enough, another process must be swapped out first.</p>
+        </article>
+      </div>
+
+      <figure class="card diagram-fig" data-search="Diagram of RAM and secondary storage">
+        <svg viewBox="0 0 640 230" class="concept-svg" role="img" aria-labelledby="fig-t fig-d">
+          <title id="fig-t">Whole processes moving between RAM and secondary storage</title>
+          <desc id="fig-d">RAM on the left holds the processes P1, P2 and P4. Secondary storage on the right holds P5. An arrow labelled Swap Out points from RAM to storage. An arrow labelled Swap In points from storage to RAM.</desc>
+          <text x="20" y="22" class="svg-label">RAM (limited)</text>
+          <rect x="20" y="32" width="220" height="180" rx="8" class="svg-box"/>
+          <rect x="32" y="44" width="196" height="48" rx="4" style="fill: var(--p1)"/><text x="44" y="73" class="svg-block-text">P1 Browser</text>
+          <rect x="32" y="98" width="196" height="34" rx="4" style="fill: var(--p2)"/><text x="44" y="120" class="svg-block-text">P2 Code Editor</text>
+          <rect x="32" y="138" width="196" height="60" rx="4" style="fill: var(--p4)"/><text x="44" y="173" class="svg-block-text">P4 Compiler</text>
+          <text x="400" y="22" class="svg-label">Secondary storage</text>
+          <rect x="400" y="32" width="220" height="180" rx="8" class="svg-box"/>
+          <rect x="412" y="44" width="196" height="76" rx="4" style="fill: var(--p5)"/><text x="424" y="87" class="svg-block-text">P5 Video Editor</text>
+          <text x="270" y="86" class="svg-arrow-label">Swap Out</text>
+          <line x1="256" y1="98" x2="376" y2="98" class="svg-arrow"/><polygon points="384,98 372,92 372,104" class="svg-arrow-head"/>
+          <line x1="384" y1="150" x2="264" y2="150" class="svg-arrow"/><polygon points="256,150 268,144 268,156" class="svg-arrow-head"/>
+          <text x="280" y="176" class="svg-arrow-label">Swap In</text>
+        </svg>
+        <figcaption>Each block is one whole process. Block height shows how much memory the process needs.</figcaption>
+      </figure>
+
+      <article class="card analogy" data-search="Real-world analogy: desk and cupboard">
+        <h2>A real-world analogy</h2>
+        <p>Imagine a small desk and a large cupboard. The desk is RAM: you can only keep a few project folders on it. The cupboard is secondary storage. To work on a new folder, you put a whole folder you are not using into the cupboard (Swap Out) and then take the one you need out of the cupboard (Swap In).</p>
+        <p class="callout">Where the analogy stops: a real operating system does this automatically. It saves the process's memory contents and state, and a disk is much slower than RAM, so swapping takes time.</p>
+      </article>
+    </section>
+
+    <section id="simulation" aria-labelledby="simulation-title" data-label="Simulation">
+      <h2 id="simulation-title">Simulation</h2>
+      <div class="card" data-search="How to use the simulator: Guided Demo and Experiment Yourself">
+        <p><strong>Guided Demo</strong> plays a six-step example for you, with an explanation at every step. <strong>Experiment Yourself</strong> lets you select processes and swap them in and out, or add your own programs.</p>
+        <p class="note">The RAM blocks are a simplified teaching model. Free memory is drawn as one block (contiguous free memory), and processes move as whole blocks, not pages.</p>
+      </div>
+
+      <div class="panel sim">
+        <noscript><p>The simulator needs JavaScript. Please turn it on in your browser.</p></noscript>
+
+        <div class="mode-select" id="mode-select">
+          <h3 id="mode-heading" tabindex="-1">Choose how to explore</h3>
+          <div class="mode-cards">
+            <div class="card mode-card">
+              <h4>Guided Demo</h4>
+              <p>For beginners. Watch a six-step example play out automatically. You can pause, step back and replay it.</p>
+              <button type="button" class="btn btn-primary" id="choose-guided">Start Guided Demo</button>
+            </div>
+            <div class="card mode-card">
+              <h4>Experiment Yourself</h4>
+              <p>Pick processes and swap them in and out yourself. You can also add your own programs.</p>
+              <button type="button" class="btn btn-primary" id="choose-exp">Experiment Yourself</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="sim-app" hidden>
+          <div class="mode-bar">
+            <p>Mode: <strong id="mode-label"></strong></p>
+            <button type="button" class="btn" id="change-mode" title="Go back and choose a different mode">Change mode</button>
+          </div>
+
+          <details class="shortcuts">
+            <summary>Keyboard shortcuts</summary>
+            <table id="shortcuts-exp">
+              <caption class="visually-hidden">Experiment Yourself shortcuts</caption>
+              <tr><td><kbd>1</kbd> to <kbd>6</kbd></td><td>Select P1 to P6</td></tr>
+              <tr><td><kbd>O</kbd></td><td>Swap Out the selected process</td></tr>
+              <tr><td><kbd>I</kbd></td><td>Swap In the selected process</td></tr>
+            </table>
+            <table id="shortcuts-guided" hidden>
+              <caption class="visually-hidden">Guided Demo shortcuts</caption>
+              <tr><td><kbd>Left</kbd></td><td>Previous step</td></tr>
+              <tr><td><kbd>Right</kbd></td><td>Next step</td></tr>
+              <tr><td><kbd>Space</kbd></td><td>Pause or play</td></tr>
+            </table>
+            <p class="note">Shortcuts are optional. Every action also has an on-screen button.</p>
+          </details>
+
+          <div class="stats" role="group" aria-label="Memory summary">
+            <div class="stat">
+              <div class="stat-head"><span class="stat-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></span><span class="stat-label">RAM used</span></div>
+              <span class="stat-value" id="stat-used">448 MB</span>
+              <span class="stat-sub" id="stat-used-sub">of 512 MB</span>
+              <div class="meter" aria-hidden="true"><span id="meter-fill"></span></div>
+            </div>
+            <div class="stat">
+              <div class="stat-head"><span class="stat-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 3"/></svg></span><span class="stat-label">Free RAM</span></div>
+              <span class="stat-value" id="stat-free">64 MB</span>
+              <span class="stat-sub" id="stat-free-sub">available for processes</span>
+              <div class="meter" aria-hidden="true"><span id="free-fill"></span></div>
+            </div>
+            <div class="stat">
+              <div class="stat-head"><span class="stat-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h13M13 6l6 6-6 6"/></svg></span><span class="stat-label">Swap Outs</span></div>
+              <span class="stat-value" id="stat-outs">0</span>
+              <span class="stat-sub">RAM to storage</span>
+            </div>
+            <div class="stat">
+              <div class="stat-head"><span class="stat-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H7M11 6l-6 6 6 6"/></svg></span><span class="stat-label">Swap Ins</span></div>
+              <span class="stat-value" id="stat-ins">0</span>
+              <span class="stat-sub">storage to RAM</span>
+            </div>
+          </div>
+
+          <div class="diagram">
+            <div class="col">
+              <h3 class="col-title">Main memory (RAM) <span class="col-sub" id="ram-cap">512 MB</span></h3>
+              <ul class="column ram-column" id="ram-column" aria-label="Processes in RAM"></ul>
+            </div>
+            <div class="lane" aria-hidden="true">
+              <div class="lane-item"><span>Swap Out</span>
+                <svg width="100" height="12" viewBox="0 0 100 12"><line x1="0" y1="6" x2="90" y2="6" stroke="currentColor" stroke-width="2"/><polygon points="90,1 100,6 90,11" fill="currentColor"/></svg>
+                <span class="lane-note">RAM to secondary storage</span></div>
+              <div class="lane-item"><span>Swap In</span>
+                <svg width="100" height="12" viewBox="0 0 100 12"><line x1="10" y1="6" x2="100" y2="6" stroke="currentColor" stroke-width="2"/><polygon points="10,1 0,6 10,11" fill="currentColor"/></svg>
+                <span class="lane-note">Secondary storage to RAM</span></div>
+            </div>
+            <div class="col">
+              <h3 class="col-title">Secondary storage <span class="col-sub">swap space</span></h3>
+              <ul class="column storage-column" id="storage-column" aria-label="Processes in secondary storage"></ul>
+            </div>
+          </div>
+
+          <ul class="legend" id="legend" aria-label="Process colours"></ul>
+
+          <div class="learn">
+            <div class="card"><h3>Swap Out</h3><p>The operating system moves a process from RAM to secondary storage. Its memory becomes free for other processes.</p></div>
+            <div class="card"><h3>Swap In</h3><p>The operating system brings a process back from secondary storage into RAM. This only works if enough RAM is free.</p></div>
+          </div>
+          <p class="model-note">Simplified teaching model. Block height shows memory size. Free memory is drawn as one block; real systems can have free space split into scattered gaps.</p>
+
+          <!-- Guided Demo controls -->
+          <div id="guided-panel" hidden>
+            <div class="card guided">
+              <ol class="g-progress" id="g-progress" aria-label="Demonstration progress"></ol>
+              <p class="note g-key">Steps with a dashed outline are attempts that the operating system refuses.</p>
+              <h3 id="g-title" tabindex="-1"></h3>
+              <p class="g-lead" id="g-lead"></p>
+              <p id="g-text" aria-live="polite"></p>
+              <div class="readings">
+                <div class="reading"><h4>Before</h4><p id="g-before"></p></div>
+                <div class="reading"><h4>After</h4><p id="g-after"></p></div>
+              </div>
+              <div class="actions">
+                <button type="button" class="btn" id="g-prev" title="Go back one step">Previous <kbd>Left</kbd></button>
+                <button type="button" class="btn btn-primary" id="g-play" title="Pause or resume the automatic demonstration">Pause <kbd>Space</kbd></button>
+                <button type="button" class="btn" id="g-next" title="Go to the next step">Next <kbd>Right</kbd></button>
+                <button type="button" class="btn" id="g-restart" title="Return to the starting state">Restart</button>
+              </div>
+              <div class="done" id="g-done" hidden>
+                <p><strong>Demonstration completed! You have seen how swapping moves processes between RAM and secondary storage.</strong></p>
+                <div class="actions">
+                  <button type="button" class="btn btn-primary" id="g-replay">Replay Demo</button>
+                  <button type="button" class="btn" id="g-try-exp">Try Experiment Yourself</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Experiment Yourself controls -->
+          <div id="experiment-panel" hidden>
+            <div class="workspace">
+              <div class="card" id="selection">
+                <h3>Selected process</h3>
+                <p class="help" id="sel-help">Click a process in RAM or secondary storage, then choose Swap Out or Swap In.</p>
+                <dl class="info" id="sel-info" hidden>
+                  <dt>ID</dt><dd id="sel-id"></dd>
+                  <dt>Name</dt><dd id="sel-name"></dd>
+                  <dt>Memory size</dt><dd id="sel-size"></dd>
+                  <dt>Location</dt><dd id="sel-loc"></dd>
+                  <dt>Available operation</dt><dd id="sel-op"></dd>
+                  <dt>Memory check</dt><dd id="sel-fit"></dd>
+                </dl>
+                <div class="actions">
+                  <button type="button" class="btn btn-primary" id="btn-out" disabled title="Move the selected process from RAM to secondary storage">Swap Out <kbd>O</kbd></button>
+                  <button type="button" class="btn btn-primary" id="btn-in" disabled title="Move the selected process from secondary storage into RAM">Swap In <kbd>I</kbd></button>
+                </div>
+                <p class="help" id="action-hint"></p>
+              </div>
+              <div class="card" id="activity">
+                <div class="activity-head"><h3>Activity</h3><button type="button" class="btn" id="btn-reset" title="Return everything to the starting state">Reset</button></div>
+                <p class="counts" id="counts"></p>
+                <div class="status" id="status" role="status" aria-live="polite"></div>
+                <ol class="log" id="log" aria-label="Activity log"></ol>
+              </div>
+            </div>
+
+            <div class="card custom" id="custom-card">
+              <h3>Add your own program</h3>
+              <p class="help">Create a program and try swapping it. It starts in secondary storage.</p>
+              <form id="custom-form" novalidate>
+                <div class="field"><label for="custom-name">Program name</label><input id="custom-name" type="text" autocomplete="off" placeholder="For example, Photo Editor"></div>
+                <div class="field"><label for="custom-size">Memory size (MB)</label><input id="custom-size" type="text" inputmode="numeric" autocomplete="off" placeholder="1 to 512"></div>
+                <button type="submit" class="btn btn-primary">Add Program</button>
+              </form>
+              <p class="field-error" id="custom-error" role="alert"></p>
+              <p class="help">Why at most 512 MB? RAM holds 512 MB, so a larger program could never fit, even if every other program were swapped out.</p>
+              <dl class="custom-stats" id="custom-stats">
+                <dt>Custom programs created</dt><dd id="cs-created">0</dd>
+                <dt>In secondary storage now</dt><dd id="cs-storage">0</dd>
+                <dt>Memory they occupy in storage</dt><dd id="cs-mb">0 MB</dd>
+              </dl>
+              <ul class="custom-list" id="custom-list" aria-label="Your custom programs"></ul>
+            </div>
+          </div>
+        </div>
+
+        <dialog id="reset-dialog" aria-labelledby="reset-title">
+          <h3 id="reset-title">Reset the simulation?</h3>
+          <p>Every process returns to its starting place. Custom programs are deleted, and the counters and the activity log are cleared.</p>
+          <div class="dialog-actions">
+            <button type="button" class="btn" id="reset-cancel">Cancel</button>
+            <button type="button" class="btn btn-primary" id="reset-confirm">Reset simulation</button>
+          </div>
+        </dialog>
+        <dialog id="remove-dialog" aria-labelledby="remove-title">
+          <h3 id="remove-title">Remove this program?</h3>
+          <p id="remove-text"></p>
+          <div class="dialog-actions">
+            <button type="button" class="btn" id="remove-cancel">Cancel</button>
+            <button type="button" class="btn btn-primary" id="remove-confirm">Remove program</button>
+          </div>
+        </dialog>
+      </div>
+    </section>
+
+    <section id="about" aria-labelledby="about-title" data-label="About">
+      <h2 id="about-title">About this project</h2>
+      <div class="card about" data-search="About this project: Swapping Simulation, Operating Systems">
+        <dl class="info">
+          <dt>Project</dt><dd>Swapping Simulation</dd>
+          <dt>Subject</dt><dd>Operating Systems</dd>
+          <dt>Built with</dt><dd>HTML, CSS and JavaScript</dd>
+        </dl>
+        <p>An interactive demonstration of swapping, built for an Operating Systems exhibition. Visitors watch or try the movement of whole processes between RAM and secondary storage.</p>
+        <h3>Learning objectives</h3>
+        <ul>
+          <li>Understand what swapping is and why an operating system uses it.</li>
+          <li>See how Swap Out frees RAM and how Swap In needs enough free memory.</li>
+          <li>Tell whole-process swapping apart from paging.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-title" data-label="FAQ">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <div class="faq">
+        <details class="faq-item" data-search="What is swapping?"><summary>What is swapping?</summary><p>Swapping is a memory-management technique where the operating system temporarily moves a whole process between RAM and secondary storage, so that RAM can be shared among more processes.</p></details>
+        <details class="faq-item" data-search="What is the difference between Swap In and Swap Out?"><summary>What is the difference between Swap In and Swap Out?</summary><p>Swap Out moves a process from RAM to secondary storage and frees RAM. Swap In brings a process from secondary storage back into RAM.</p></details>
+        <details class="faq-item" data-search="Why can't a process enter RAM when there is insufficient memory?"><summary>Why can't a process enter RAM when there is insufficient memory?</summary><p>A process has to fit completely in the free RAM. If it needs 224 MB and only 64 MB is free, there is no room for it. Another process must be swapped out first.</p></details>
+        <details class="faq-item" data-search="Does swapping move the entire process or individual pages?"><summary>Does swapping move the entire process or individual pages?</summary><p>Classic swapping moves the entire process, which is what this project shows. Paging is a different technique that moves fixed-size pages instead.</p></details>
+        <details class="faq-item" data-search="Is secondary storage the same as RAM?"><summary>Is secondary storage the same as RAM?</summary><p>No. RAM is fast, limited working memory that the CPU uses directly. Secondary storage, such as a disk or SSD, is larger and slower, and a process there cannot run until it is swapped back in.</p></details>
+        <details class="faq-item" data-search="What happens when RAM becomes full?"><summary>What happens when RAM becomes full?</summary><p>No more processes can be swapped in until space is freed. The operating system can swap out a process that is not needed right now to make room.</p></details>
+        <details class="faq-item" data-search="Does this simulator represent every detail of a real operating system?"><summary>Does this simulator represent every detail of a real operating system?</summary><p>No. It is a simplified teaching model. It treats free memory as one block, ignores process scheduling and shows the process sizes only as blocks.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Last updated: 3 December 2026</p>
+  </footer>
+</body>
+</html>
